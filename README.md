@@ -45,6 +45,12 @@ pip install git+https://github.com/77svene/llms-txt-geo-studio-action.git
 llms-txt-geo-studio --html-dir ./site --site-name "My Docs" --out-dir ./llms-out
 ```
 
+## Technical Guides & Architecture Notes
+
+- [Automating `llms.txt` and RFC-9309 AI-Crawler Audits in CI/CD](docs/guides/llms-txt-ci-automation.md)
+- [Persistent Browser Sessions for Coding Agents: Architecture Trade-Offs](docs/guides/coding-agent-browser-persistence.md)
+- [Integrating Affiliate APIs Into Autonomous Agents Safely](docs/guides/autonomous-agent-affiliate-api-architecture.md)
+
 ## License
 
 MIT License — see [LICENSE](LICENSE).
