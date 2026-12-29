@@ -1,0 +1,50 @@
+# `llms.txt` & AI-Readiness GEO Studio — GitHub Action & Zero-Dependency CLI
+
+Generate [`llmstxt.org`](https://llmstxt.org)-compliant **`llms.txt`**, **`llms-full.txt`**, clean RAG Markdown chunks, and **RFC-9309 AI-crawler `robots.txt` audits** (`GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`, `CCBot`, `Applebot-Extended`) directly in GitHub Actions or locally—with **zero external runtime dependencies** and **zero headless browsers**.
+
+## Quickstart (GitHub Actions)
+
+### 1. Generate `llms.txt` from your built docs (`site/`, `docs/_build/html`, `dist/`)
+```yaml
+name: Build llms.txt
+on: [push]
+
+jobs:
+  llms-txt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate llms.txt & AI-Readiness Audit
+        uses: 77svene/llms-txt-geo-studio-action@v1
+        with:
+          html-dir: ./site
+          site-name: 'My Documentation'
+          site-summary: 'Official API & developer documentation.'
+          out-dir: ./site
+```
+
+### 2. Audit any live public documentation site
+```yaml
+      - uses: 77svene/llms-txt-geo-studio-action@v1
+        with:
+          url: 'https://docs.example.com'
+          max-pages: '25'
+          out-dir: ./llms-out
+```
+
+## Security & Engineering Guarantees
+
+- **Zero external runtime dependencies**: pure Python 3.10+ standard library.
+- **Hardened HTTP crawler**: public HTTP/HTTPS only, connection-layer DNS rebinding IP pinning, SSRF/private-network blocking, same-origin enforcement, and strict `robots.txt` compliance.
+- **Honest scoring disclosure**: The `0–100` AI-Readiness score is a documented internal deterministic heuristic—not an official search ranking standard or guarantee of AI visibility.
+
+## Local CLI Installation
+
+```bash
+pip install git+https://github.com/77svene/llms-txt-geo-studio-action.git
+llms-txt-geo-studio --html-dir ./site --site-name "My Docs" --out-dir ./llms-out
+```
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

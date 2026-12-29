@@ -1,0 +1,21 @@
+PROPRIETARY EVALUATION & PRIVATE RELEASE LICENSE (PENDING OWNER COMMERCIALIZATION DECISION)
+
+Copyright (c) 2026 SENTINEL Project Owner. All rights reserved.
+
+This software (`qc_compliance_screener`) is preserved in a private repository for owner review,
+internal validation, and authorized pilot evaluation only. No external redistribution,
+sublicensing, or commercial sale is authorized without explicit written owner approval.
+
+THIRD-PARTY PUBLIC OPEN DATA ATTRIBUTION:
+`qc_compliance_screener` ingests user-supplied official Quebec government open datasets
+published on Données Québec under Creative Commons Attribution 4.0 International (CC-BY-4.0):
+- SEAO (Secrétariat du Conseil du trésor)
+- RENA (Autorité des marchés publics — AMP)
+- SAP & FECC (MELCCFP)
+Note: Datasets published under non-commercial terms (e.g., Registraire des entreprises bulk
+dataset under CC-BY-NC-SA) are explicitly excluded from commercial use.
+
+NO LEGAL ADVICE / NO COMPLIANCE GUARANTEE:
+This software is provided "AS IS", without warranty of any kind. Outputs are analytical
+summaries of public datasets and do not constitute legal advice or a guarantee of statutory
+compliance under Quebec public procurement law (LCOP).

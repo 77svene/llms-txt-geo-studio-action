@@ -1,0 +1,33 @@
+name: CI & Action Self-Test
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Unit & Security Tests
+        run: |
+          pip install pytest
+          PYTHONPATH=. pytest -v
+      - name: Self-Test Composite Action on Fixture HTML
+        run: |
+          mkdir -p /tmp/demo_site
+          cat <<'EOF' > /tmp/demo_site/index.html
+          <!doctype html><html><head><title>Demo Docs</title></head><body><h1>Demo Docs</h1><p>Zero-dependency llms.txt test fixture.</p></body></html>
+          EOF
+      - uses: ./
+        id: demo
+        with:
+          html-dir: /tmp/demo_site
+          site-name: 'Demo Docs'
+          out-dir: /tmp/demo_out
+      - name: Verify Generated Outputs
+        run: |
+          test -s /tmp/demo_out/llms.txt
+          test -s /tmp/demo_out/llms-full.txt
+          test -s /tmp/demo_out/AI_READINESS_REPORT.md
+          echo "Score=${{ steps.demo.outputs.ai-readiness-score }} Pages=${{ steps.demo.outputs.pages-extracted }}"

@@ -1,0 +1,116 @@
+name: 'llms.txt & AI-Readiness GEO Studio'
+description: 'Zero-dependency HTTP-first generator for llmstxt.org-compliant llms.txt & llms-full.txt, RAG Markdown chunks, and RFC-9309 AI-crawler robots.txt audit.'
+author: '77svene'
+branding:
+  icon: 'file-text'
+  color: 'blue'
+
+inputs:
+  url:
+    description: 'Public HTTP/HTTPS documentation or website URL to audit (leave empty if using html-dir).'
+    required: false
+    default: ''
+  html-dir:
+    description: 'Local built HTML directory (e.g., site/ or docs/_build/html) for offline CI generation.'
+    required: false
+    default: ''
+  site-name:
+    description: 'Site title for generated llms.txt header.'
+    required: false
+    default: ''
+  site-summary:
+    description: 'One-line blockquote summary for generated llms.txt.'
+    required: false
+    default: ''
+  max-pages:
+    description: 'Maximum pages to audit/extract (1-200).'
+    required: false
+    default: '25'
+  out-dir:
+    description: 'Output directory for llms.txt, llms-full.txt, AI_READINESS_REPORT.md, and JSON audit.'
+    required: false
+    default: 'llms-out'
+  min-score:
+    description: 'Optional minimum 0-100 internal heuristic score gate (0 disables failure gate).'
+    required: false
+    default: '0'
+
+outputs:
+  ai-readiness-score:
+    description: 'Deterministic 0-100 internal AI-readiness heuristic score.'
+    value: ${{ steps.run-audit.outputs.ai_readiness_score }}
+  pages-extracted:
+    description: 'Number of pages cleanly extracted.'
+    value: ${{ steps.run-audit.outputs.pages_extracted }}
+  llms-txt-path:
+    description: 'Path to generated llms.txt.'
+    value: ${{ steps.run-audit.outputs.llms_txt_path }}
+  llms-full-txt-path:
+    description: 'Path to generated llms-full.txt.'
+    value: ${{ steps.run-audit.outputs.llms_full_txt_path }}
+  report-path:
+    description: 'Path to generated AI_READINESS_REPORT.md.'
+    value: ${{ steps.run-audit.outputs.report_path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run llms_txt_geo_studio Audit & Generator
+      id: run-audit
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_HTML_DIR: ${{ inputs.html-dir }}
+        INPUT_SITE_NAME: ${{ inputs.site-name }}
+        INPUT_SITE_SUMMARY: ${{ inputs.site-summary }}
+        INPUT_MAX_PAGES: ${{ inputs.max-pages }}
+        INPUT_OUT_DIR: ${{ inputs.out-dir }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+      run: |
+        set -euo pipefail
+        ARGS=(--max-pages "${INPUT_MAX_PAGES}" --out-dir "${INPUT_OUT_DIR}")
+        if [ -n "${INPUT_URL}" ]; then
+          ARGS+=(--url "${INPUT_URL}")
+        fi
+        if [ -n "${INPUT_HTML_DIR}" ]; then
+          ARGS+=(--html-dir "${INPUT_HTML_DIR}")
+        fi
+        if [ -n "${INPUT_SITE_NAME}" ]; then
+          ARGS+=(--site-name "${INPUT_SITE_NAME}")
+        fi
+        if [ -n "${INPUT_SITE_SUMMARY}" ]; then
+          ARGS+=(--site-summary "${INPUT_SITE_SUMMARY}")
+        fi
+        PYTHONPATH="${ACTION_PATH}" python3 -m llms_txt_geo_studio "${ARGS[@]}"
+        python3 - <<'PY'
+        import json, os
+        from pathlib import Path
+
+        out_dir = Path(os.environ["INPUT_OUT_DIR"])
+        audit = json.loads((out_dir / "ai_readiness_audit.json").read_text(encoding="utf-8"))
+        score = int(audit["readiness"]["ai_readiness_score"])
+        pages = int(audit["generated"]["page_count"])
+        gh_out = os.environ.get("GITHUB_OUTPUT")
+        if gh_out:
+            with open(gh_out, "a", encoding="utf-8") as fh:
+                fh.write(f"ai_readiness_score={score}
+")
+                fh.write(f"pages_extracted={pages}
+")
+                fh.write(f"llms_txt_path={out_dir / 'llms.txt'}
+")
+                fh.write(f"llms_full_txt_path={out_dir / 'llms-full.txt'}
+")
+                fh.write(f"report_path={out_dir / 'AI_READINESS_REPORT.md'}
+")
+        gh_sum = os.environ.get("GITHUB_STEP_SUMMARY")
+        if gh_sum:
+            report_md = (out_dir / "AI_READINESS_REPORT.md").read_text(encoding="utf-8")
+            with open(gh_sum, "a", encoding="utf-8") as fh:
+                fh.write(report_md + "
+")
+        min_score = int(os.environ.get("INPUT_MIN_SCORE", "0") or 0)
+        if min_score > 0 and score < min_score:
+            raise SystemExit(f"AI-readiness heuristic score {score} is below configured min-score {min_score}")
+        PY
