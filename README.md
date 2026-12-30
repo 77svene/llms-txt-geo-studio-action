@@ -1,12 +1,20 @@
-# `llms.txt` & AI-Readiness GEO Studio — GitHub Action & Zero-Dependency CLI
+# `llms.txt`, `security.txt` & AI-Readiness GEO Studio — GitHub Action & Zero-Dependency CLI
 
-Generate [`llmstxt.org`](https://llmstxt.org)-compliant **`llms.txt`**, **`llms-full.txt`**, clean RAG Markdown chunks, and **RFC-9309 AI-crawler `robots.txt` audits** (`GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`, `CCBot`, `Applebot-Extended`) directly in GitHub Actions or locally—with **zero external runtime dependencies** and **zero headless browsers**.
+Generate [`llmstxt.org`](https://llmstxt.org)-compliant **`llms.txt`**, **`llms-full.txt`**, clean RAG Markdown chunks, **RFC-9309 AI-crawler `robots.txt` audits** (`GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`, `CCBot`, `Applebot-Extended`), AND **SARIF 2.1.0 CI conformance checks for both `llms.txt` and RFC 9116 `/.well-known/security.txt`**—with **zero external runtime dependencies** and **zero headless browsers**.
+
+## New in `v1.1.0`: `llms.txt` + RFC 9116 `security.txt` SARIF CI Validator
+
+Recent industry benchmarks show that while over half of startups now ship `/llms.txt`, **86% still miss or expire `/.well-known/security.txt`**, and broken or non-conformant `llms.txt` files silently degrade AI agent ingestion. `v1.1.0` adds a standalone zero-dependency validator (`llms-txt-geo-validate`) and built-in GitHub Action SARIF 2.1.0 output:
+
+- **Validates `llms.txt`:** top-level H1, summary blockquote, H2 structure, duplicate URLs, unsafe URI schemes (`javascript:`, `data:`, `file:`), path traversal, and missing local relative targets.
+- **Validates RFC 9116 `security.txt`:** mandatory `Contact:` URI schemes (`mailto:`, `https://`, `tel:`), single non-expired RFC 3339 `Expires:` timestamp, HTTPS `Canonical:`, and PGP clearsigned envelopes.
+- **Exports SARIF 2.1.0:** upload `ai_trust_conformance.sarif` directly to GitHub Code Scanning.
 
 ## Quickstart (GitHub Actions)
 
-### 1. Generate `llms.txt` from your built docs (`site/`, `docs/_build/html`, `dist/`)
+### 1. Generate `llms.txt` & Validate RFC 9116 `security.txt` in CI
 ```yaml
-name: Build llms.txt
+name: Build llms.txt & Validate AI-Trust Hygiene
 on: [push]
 
 jobs:
@@ -14,13 +22,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate llms.txt & AI-Readiness Audit
+      - name: Generate llms.txt & Validate security.txt
         uses: 77svene/llms-txt-geo-studio-action@v1
         with:
           html-dir: ./site
           site-name: 'My Documentation'
           site-summary: 'Official API & developer documentation.'
           out-dir: ./site
+          security-txt-path: ./.well-known/security.txt
+          require-security-txt: 'true'
+```
+
+### 2. Local CLI Validation (`llms-txt-geo-validate`)
+```bash
+llms-txt-geo-validate \
+  --llms-txt ./site/llms.txt \
+  --security-txt ./.well-known/security.txt \
+  --require-security-txt \
+  --sarif-out ./ai_trust_conformance.sarif
 ```
 
 ### 2. Audit any live public documentation site

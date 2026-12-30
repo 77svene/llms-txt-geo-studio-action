@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "llms-txt-geo-studio-conformance",
+          "version": "1.1.0",
+          "informationUri": "https://github.com/77svene/llms-txt-geo-studio-action"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "LLMS012",
+          "level": "warning",
+          "message": {
+            "text": "Relative link target `autonomous-agent-affiliate-api-architecture.html` not found under `self_audit`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "llms.txt"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LLMS012",
+          "level": "warning",
+          "message": {
+            "text": "Relative link target `coding-agent-browser-persistence.html` not found under `self_audit`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "llms.txt"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LLMS012",
+          "level": "warning",
+          "message": {
+            "text": "Relative link target `llms-txt-ci-automation.html` not found under `self_audit`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "llms.txt"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC001",
+          "level": "warning",
+          "message": {
+            "text": "No RFC 9116 security.txt found (recommended at /.well-known/security.txt)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".well-known/security.txt"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

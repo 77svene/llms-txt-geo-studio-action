@@ -1,5 +1,5 @@
-name: 'llms.txt & AI-Readiness GEO Studio'
-description: 'Zero-dependency HTTP-first generator for llmstxt.org-compliant llms.txt & llms-full.txt, RAG Markdown chunks, and RFC-9309 AI-crawler robots.txt audit.'
+name: 'llms.txt, security.txt & AI-Readiness GEO Studio'
+description: 'Zero-dependency generator & SARIF 2.1.0 CI validator for llmstxt.org llms.txt, RFC 9116 security.txt, RAG Markdown chunks, and RFC-9309 AI-crawler robots.txt audits.'
 author: '77svene'
 branding:
   icon: 'file-text'
@@ -27,13 +27,25 @@ inputs:
     required: false
     default: '25'
   out-dir:
-    description: 'Output directory for llms.txt, llms-full.txt, AI_READINESS_REPORT.md, and JSON audit.'
+    description: 'Output directory for llms.txt, llms-full.txt, AI_READINESS_REPORT.md, JSON audit, and SARIF.'
     required: false
     default: 'llms-out'
   min-score:
     description: 'Optional minimum 0-100 internal heuristic score gate (0 disables failure gate).'
     required: false
     default: '0'
+  security-txt-path:
+    description: 'Optional path to RFC 9116 security.txt (e.g. .well-known/security.txt) to validate for syntax, Contact URI, and non-expired Expires timestamp.'
+    required: false
+    default: ''
+  require-security-txt:
+    description: 'Fail CI if security.txt is missing or invalid (true/false).'
+    required: false
+    default: 'false'
+  validate-conformance:
+    description: 'Run llmstxt.org + RFC 9116 conformance audit and emit SARIF 2.1.0 report (true/false).'
+    required: false
+    default: 'true'
 
 outputs:
   ai-readiness-score:
@@ -51,11 +63,17 @@ outputs:
   report-path:
     description: 'Path to generated AI_READINESS_REPORT.md.'
     value: ${{ steps.run-audit.outputs.report_path }}
+  conformance-passed:
+    description: 'Whether llms.txt and optional RFC 9116 security.txt conformance passed with zero errors.'
+    value: ${{ steps.run-audit.outputs.conformance_passed }}
+  sarif-path:
+    description: 'Path to generated SARIF 2.1.0 conformance report for GitHub Code Scanning.'
+    value: ${{ steps.run-audit.outputs.sarif_path }}
 
 runs:
   using: 'composite'
   steps:
-    - name: Run llms_txt_geo_studio Audit & Generator
+    - name: Run llms_txt_geo_studio Audit, Generator & Conformance Validator
       id: run-audit
       shell: bash
       env:
@@ -67,6 +85,9 @@ runs:
         INPUT_MAX_PAGES: ${{ inputs.max-pages }}
         INPUT_OUT_DIR: ${{ inputs.out-dir }}
         INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_SECURITY_TXT_PATH: ${{ inputs.security-txt-path }}
+        INPUT_REQUIRE_SECURITY_TXT: ${{ inputs.require-security-txt }}
+        INPUT_VALIDATE_CONFORMANCE: ${{ inputs.validate-conformance }}
       run: |
         set -euo pipefail
         ARGS=(--max-pages "${INPUT_MAX_PAGES}" --out-dir "${INPUT_OUT_DIR}")
@@ -83,6 +104,31 @@ runs:
           ARGS+=(--site-summary "${INPUT_SITE_SUMMARY}")
         fi
         PYTHONPATH="${ACTION_PATH}" python3 -m llms_txt_geo_studio "${ARGS[@]}"
+
+        CONFORMANCE_PASSED="true"
+        SARIF_PATH=""
+        if [ "${INPUT_VALIDATE_CONFORMANCE}" = "true" ]; then
+          SARIF_PATH="${INPUT_OUT_DIR}/ai_trust_conformance.sarif"
+          VAL_ARGS=(
+            --llms-txt "${INPUT_OUT_DIR}/llms.txt"
+            --json-out "${INPUT_OUT_DIR}/ai_trust_conformance.json"
+            --sarif-out "${SARIF_PATH}"
+          )
+          if [ -n "${INPUT_HTML_DIR}" ]; then
+            VAL_ARGS+=(--link-base-dir "${INPUT_HTML_DIR}")
+          fi
+          if [ -n "${INPUT_SECURITY_TXT_PATH}" ]; then
+            VAL_ARGS+=(--security-txt "${INPUT_SECURITY_TXT_PATH}")
+          fi
+          if [ "${INPUT_REQUIRE_SECURITY_TXT}" = "true" ]; then
+            VAL_ARGS+=(--require-security-txt)
+          fi
+          if ! PYTHONPATH="${ACTION_PATH}" python3 -m llms_txt_geo_studio.conformance_validator "${VAL_ARGS[@]}"; then
+            CONFORMANCE_PASSED="false"
+          fi
+        fi
+
+        export CONFORMANCE_PASSED SARIF_PATH
         python3 - <<'PY'
         import json, os
         from pathlib import Path
@@ -91,26 +137,26 @@ runs:
         audit = json.loads((out_dir / "ai_readiness_audit.json").read_text(encoding="utf-8"))
         score = int(audit["readiness"]["ai_readiness_score"])
         pages = int(audit["generated"]["page_count"])
+        conformance_passed = os.environ.get("CONFORMANCE_PASSED", "true")
+        sarif_path = os.environ.get("SARIF_PATH", "")
         gh_out = os.environ.get("GITHUB_OUTPUT")
         if gh_out:
             with open(gh_out, "a", encoding="utf-8") as fh:
-                fh.write(f"ai_readiness_score={score}
-")
-                fh.write(f"pages_extracted={pages}
-")
-                fh.write(f"llms_txt_path={out_dir / 'llms.txt'}
-")
-                fh.write(f"llms_full_txt_path={out_dir / 'llms-full.txt'}
-")
-                fh.write(f"report_path={out_dir / 'AI_READINESS_REPORT.md'}
-")
+                fh.write(f"ai_readiness_score={score}\n")
+                fh.write(f"pages_extracted={pages}\n")
+                fh.write(f"llms_txt_path={out_dir / 'llms.txt'}\n")
+                fh.write(f"llms_full_txt_path={out_dir / 'llms-full.txt'}\n")
+                fh.write(f"report_path={out_dir / 'AI_READINESS_REPORT.md'}\n")
+                fh.write(f"conformance_passed={conformance_passed}\n")
+                fh.write(f"sarif_path={sarif_path}\n")
         gh_sum = os.environ.get("GITHUB_STEP_SUMMARY")
         if gh_sum:
             report_md = (out_dir / "AI_READINESS_REPORT.md").read_text(encoding="utf-8")
             with open(gh_sum, "a", encoding="utf-8") as fh:
-                fh.write(report_md + "
-")
+                fh.write(report_md + "\n")
         min_score = int(os.environ.get("INPUT_MIN_SCORE", "0") or 0)
         if min_score > 0 and score < min_score:
             raise SystemExit(f"AI-readiness heuristic score {score} is below configured min-score {min_score}")
+        if conformance_passed != "true":
+            raise SystemExit("llms.txt / RFC 9116 security.txt conformance validation failed (see SARIF report).")
         PY

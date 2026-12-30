@@ -1,0 +1,60 @@
+{
+  "audited_at_utc": "2026-12-30T14:03:57.658308Z",
+  "overall_passed": true,
+  "total_errors": 0,
+  "total_warnings": 4,
+  "llms_txt": {
+    "artifact": "llms.txt",
+    "passed": true,
+    "error_count": 0,
+    "warning_count": 3,
+    "metrics": {
+      "h1_count": 1,
+      "h2_count": 3,
+      "link_count": 3,
+      "unique_link_count": 3,
+      "broken_local_links": 3,
+      "word_count": 82
+    },
+    "findings": [
+      {
+        "rule_id": "LLMS012",
+        "level": "warning",
+        "message": "Relative link target `autonomous-agent-affiliate-api-architecture.html` not found under `self_audit`.",
+        "line": 6,
+        "file": "llms.txt"
+      },
+      {
+        "rule_id": "LLMS012",
+        "level": "warning",
+        "message": "Relative link target `coding-agent-browser-persistence.html` not found under `self_audit`.",
+        "line": 9,
+        "file": "llms.txt"
+      },
+      {
+        "rule_id": "LLMS012",
+        "level": "warning",
+        "message": "Relative link target `llms-txt-ci-automation.html` not found under `self_audit`.",
+        "line": 12,
+        "file": "llms.txt"
+      }
+    ]
+  },
+  "security_txt": {
+    "artifact": ".well-known/security.txt",
+    "present": false,
+    "passed": true,
+    "error_count": 0,
+    "warning_count": 1,
+    "fields": {},
+    "findings": [
+      {
+        "rule_id": "SEC001",
+        "level": "warning",
+        "message": "No RFC 9116 security.txt found (recommended at /.well-known/security.txt).",
+        "line": 1,
+        "file": ".well-known/security.txt"
+      }
+    ]
+  }
+}

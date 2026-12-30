@@ -4,15 +4,16 @@ build-backend = 'setuptools.build_meta'
 
 [project]
 name = 'llms_txt_geo_studio'
-version = '0.2.1'
-requires-python = '>=3.12'
-description = "HTTP-First llms.txt & llms-full.txt Generator, Clean RAG Markdown Extractor, and AI-Crawler GEO Auditor (Zero-Dependency CLI + Official Apify SDK PPE Layer)"
+version = '0.3.0'
+requires-python = '>=3.10'
+description = "HTTP-First llms.txt & llms-full.txt Generator, RFC-9116 security.txt & llms.txt SARIF Conformance Validator, and AI-Crawler GEO Auditor (Zero-Dependency CLI)"
 
 [project.optional-dependencies]
 apify = ['apify>=2.0.0']
 
 [project.scripts]
 llms-txt-geo-studio = 'llms_txt_geo_studio.actor_cli:main'
+llms-txt-geo-validate = 'llms_txt_geo_studio.conformance_validator:main'
 llms-txt-geo-studio-apify = 'llms_txt_geo_studio.apify_runtime:main'
 
 [tool.setuptools.packages.find]
