@@ -1,0 +1,154 @@
+# llms.txt & AI-Readiness GEO Studio Guides
+
+> Technical guides on llms.txt CI automation, coding-agent browser persistence, and safe affiliate APIs.
+
+## Integrating Affiliate APIs Into Autonomous Agents Safely: Architecture & Ledger Design
+Source: autonomous-agent-affiliate-api-architecture.html
+
+# Integrating Affiliate APIs Into Autonomous Agents Safely: Architecture & Ledger Design
+
+# Integrating Affiliate APIs Into Autonomous Agents Safely: Architecture & Ledger Design
+
+> **Audience:** AI systems engineers building programmatic commerce, developer-tool directories, or content automation pipelines.
+
+> **Disclosure:** Independent engineering architecture note based on production REST integration lessons. Contains no proprietary credentials or private code.
+
+## Four Failure Modes in Naive Agent Affiliate Pipelines
+
+1. **Treating credential presence as live capability:** An API key existing in `.env` does not prove authentication, role scope (`publisher` vs `agent`), or approved partnerships.
+
+2. **Freezing on rejected applications:** Counting `rejected` partnerships against a flat `max_applications` cap stalls discovery permanently, while re-applying automatically causes spam and account suspension.
+
+3. **Spamming one channel or repeating identical creatives:** Posting technical SaaS guides into a private alert DM or regenerating identical media every hour burns compute without building public audience reach.
+
+4. **Double-counting cumulative earnings:** Writing a provider's cumulative `total_earned` balance on every scheduled tick inflates internal ledgers by `N x` over `N` ticks.
+
+## Production-Safe Design Patterns
+
+### 1. Granular State Separation
+
+Track affiliate readiness explicitly across ten distinct states instead of a single boolean:
+
+`CREDENTIAL_CONFIGURED -> AUTH_VERIFIED -> CAMPAIGN_AVAILABLE -> PARTNERSHIP_PENDING -> PARTNERSHIP_APPROVED -> TRACKING_LINK_GENERATED -> PUBLICATION_PERMITTED -> CONVERSION_RECORDED -> COMMISSION_APPROVED -> PAYOUT_COMPLETED`.
+
+### 2. Bounded Rolling Partnership Policy
+
+Cap **active pending** applications (for example `max_active_pending <= 4`, `max_new_per_cycle <= 3`), never re-apply to previously `rejected` programs without materially changed publisher circumstances, and inspect live `budget_reached` and `reward_conditions` before applying.
+
+### 3. Creative-Level Deduplication & Output Caching
+
+Key publications by `(provider, program_id, partnership_id, topic_slug, creative_version, destination_channel, asset_type)` and hash render specs before invoking `ffmpeg`/image renderers so unchanged creatives reuse cached artifacts (`0` redundant GPU/CPU work).
+
+### 4. Delta-Only Financial Event Accounting
+
+Store immutable provider snapshots separately from **unique transaction/delta events** keyed by stable external payout IDs (or high-water-mark deltas), preserving original currencies (e.g., `JPY`, `USD`, `CAD`) alongside documented reference FX rates. Never record synthetic clicks, self-referrals, or dashboard balances as collected cash.
+
+---
+
+## Persistent Browser Sessions for Coding Agents: Architecture Trade-Offs
+Source: coding-agent-browser-persistence.html
+
+# Persistent Browser Sessions for Coding Agents: Architecture Trade-Offs
+
+# Persistent Browser Sessions for Coding Agents: Architecture Trade-Offs
+
+> **Audience:** Engineers building or running autonomous coding agents (Claude Code, MCP browser tools, end-to-end verification harnesses).
+
+> **Disclosure:** Independent technical architecture guide. No affiliate links are included in this document; no hands-on vendor benchmarks are fabricated.
+
+## The Core Problem
+
+When a coding agent verifies web UI changes, inspects OAuth-protected dashboards, or runs multi-step browser checks, ephemeral headless browser sessions wipe cookies, `localStorage`, and open tabs between invocations. Re-authenticating on every run wastes tokens, triggers MFA/anti-bot friction, and breaks long-running debugging loops.
+
+## Three Architectural Options Compared
+
+| Approach | Session Persistence | Operational Overhead | Security & Isolation Boundary | Best Fit |
+
+|---|---|---|---|---|
+
+| **Ephemeral Local Playwright / Puppeteer** | None (unless manually serializing `storageState.json`) | Low | Runs on developer machine; local disk credential handling | Deterministic CI tests on staging apps with test credentials |
+
+| **Persistent Local Chrome + CDP (`--user-data-dir`)** | High (native profile directory) | Medium (port management, profile lock conflicts, OS drift) | Shares host network & OS environment unless containerized | Single-machine local development workflows |
+
+| **Managed Cloud Chrome for Agents (e.g., StaticBox)** | High (managed persistent tabs & login state across agent runs) | Low (hosted browser lifecycle) | External vendor trust boundary; evaluate auth/data policy & recurring subscription cost (`~$5+/mo` after trial) | Teams running headless cloud coding agents that require durable browser state |
+
+## Practical Decision Checklist
+
+1. **Never pass production root credentials** to an autonomous browser session regardless of hosting model.
+
+2. **Start with local `storageState` or staging test accounts** if your workload only needs deterministic CI checks.
+
+3. **Evaluate managed cloud browsers** only when multi-session persistence across ephemeral cloud runners saves measurable engineering hours over recurring cost.
+
+4. **Always inspect vendor terms, data retention, and cancellation rules** directly on the official product page before adopting any paid tool.
+
+---
+
+## Automating `llms.txt` and RFC-9309 AI-Crawler Audits in CI/CD Without Headless Browsers
+Source: llms-txt-ci-automation.html
+
+# Automating `llms.txt` and RFC-9309 AI-Crawler Audits in CI/CD Without Headless Browsers
+
+# Automating `llms.txt` and RFC-9309 AI-Crawler Audits in CI/CD Without Headless Browsers
+
+> **Audience:** Developer documentation maintainers, technical writers, and DevOps teams publishing static docs (MkDocs, Sphinx, Docusaurus, Astro, VitePress).
+
+## Why Teams Automate `/llms.txt` in CI
+
+Documentation sites change on every pull request. Hand-maintaining `/llms.txt` and `/llms-full.txt` quickly drifts out of sync with actual pages, while browser-heavy crawlers add minutes of CI runtime and brittle Chromium dependencies.
+
+A deterministic, HTTP-first or local-HTML build step avoids both failure modes:
+
+1. **Zero browser overhead:** Parse built static HTML (`--html-dir ./site`) directly on the runner with standard-library Python.
+
+2. **Audit AI-crawler `robots.txt` policies explicitly:** Check explicit rules for `GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`, `CCBot`, and `Applebot-Extended` against RFC 9309 semantics.
+
+3. **Inspect deterministic outputs on every PR:** Emit `llms.txt`, `llms-full.txt`, and `AI_READINESS_REPORT.md` right into the GitHub Step Summary.
+
+## Minimal Production Workflow
+
+```yaml
+
+name: Build & Verify llms.txt
+
+on:
+
+push:
+
+branches: [main]
+
+jobs:
+
+docs-llms:
+
+runs-on: ubuntu-latest
+
+steps:
+
+- uses: actions/checkout@v4
+
+- name: Build your static docs here (example)
+
+run: echo "Replace with mkdocs build / docusaurus build"
+
+- name: Generate llms.txt & AI-Readiness Report
+
+uses: 77svene/llms-txt-geo-studio-action@v1
+
+with:
+
+html-dir: ./site
+
+site-name: 'Project Documentation'
+
+site-summary: 'Concise reference index for developers and AI assistants.'
+
+out-dir: ./site
+
+```
+
+## Honest Limitations
+
+- Client-side single-page applications (SPAs) that render an empty `<div id="root"></div>` without server-side rendering or pre-built HTML need a static export step first.
+
+- The `0–100` readiness score is a transparent internal heuristic—never a guarantee of search placement or AI citations.

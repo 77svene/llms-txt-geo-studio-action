@@ -1,0 +1,12 @@
+# llms.txt & AI-Readiness GEO Studio Guides
+
+> Technical guides on llms.txt CI automation, coding-agent browser persistence, and safe affiliate APIs.
+
+## Autonomous Agent Affiliate Api Architecture.Html
+- [Integrating Affiliate APIs Into Autonomous Agents Safely: Architecture & Ledger Design](autonomous-agent-affiliate-api-architecture.html): Technical guide from llms-txt-geo-studio-action.
+
+## Coding Agent Browser Persistence.Html
+- [Persistent Browser Sessions for Coding Agents: Architecture Trade-Offs](coding-agent-browser-persistence.html): Technical guide from llms-txt-geo-studio-action.
+
+## Llms Txt Ci Automation.Html
+- [Automating `llms.txt` and RFC-9309 AI-Crawler Audits in CI/CD Without Headless Browsers](llms-txt-ci-automation.html): Technical guide from llms-txt-geo-studio-action.
