@@ -80,3 +80,11 @@ llms-txt-geo-studio --html-dir ./site --site-name "My Docs" --out-dir ./llms-out
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+## MCP Server & Programmatic x402 API Access
+
+Use **LLMS.txt & GEO Studio** directly inside Claude Desktop, Cursor, Windsurf, or autonomous AI agents via the official MCP server:
+
+- **MCP Server Repository:** https://github.com/77svene/sentinel-mcp-server (, ,  included)
+- **Live Verified Benchmark ():**  pages crawled (),  respected, same-origin enforced,  + audit JSON generated in .
+- **Payment Protocol:** Standard x402 v2 USDC micropayments with client-side pre-sign spend limits (, ) and authenticated order recovery.
