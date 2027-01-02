@@ -85,6 +85,6 @@ MIT License — see [LICENSE](LICENSE).
 
 Use **LLMS.txt & GEO Studio** directly inside Claude Desktop, Cursor, Windsurf, or autonomous AI agents via the official MCP server:
 
-- **MCP Server Repository:** https://github.com/77svene/sentinel-mcp-server (, ,  included)
-- **Live Verified Benchmark ():**  pages crawled (),  respected, same-origin enforced,  + audit JSON generated in .
-- **Payment Protocol:** Standard x402 v2 USDC micropayments with client-side pre-sign spend limits (, ) and authenticated order recovery.
+- **MCP Server Repository:** https://github.com/77svene/sentinel-mcp-server (`server.json`, `smithery.yaml`, `glama.json` included)
+- **Live Verified Benchmark (`https://llmstxt.org`):** `3/3` pages crawled (`113,463 B`), `robots.txt` respected, same-origin enforced, `llms.txt` + audit JSON generated in `2.63 s`.
+- **Payment Protocol:** Standard x402 v2 USDC micropayments with client-side pre-sign spend limits (`SENTINEL_MCP_MAX_CALL_USD`, `SENTINEL_MCP_MAX_SESSION_USD`) and authenticated order recovery.
